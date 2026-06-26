@@ -1,0 +1,28 @@
+# FirstCitizens National Bank GRC Simulation
+# Python dependencies
+
+# Core
+dataclasses>=0.8          # Python 3.6 compatibility (built-in from 3.7+)
+typing>=3.7.4
+
+# Data & Reporting
+pandas>=2.0.0
+openpyxl>=3.1.0
+jinja2>=3.1.0
+
+# API / AI integration (optional — for live LLM calls)
+anthropic>=0.25.0         # Claude API client
+openai>=1.30.0            # OpenAI client (optional)
+boto3>=1.34.0             # AWS SDK
+
+# Security testing utilities (for extended labs)
+requests>=2.31.0
+urllib3>=2.0.0
+
+# Visualization (optional)
+matplotlib>=3.7.0
+plotly>=5.18.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0

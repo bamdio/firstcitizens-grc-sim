@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FirstCitizens National Bank — AI-Powered GRC Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg:         #0a0e1a;
+    --surface:    #111827;
+    --surface2:   #1a2236;
+    --border:     #1e2d47;
+    --accent:     #00d4ff;
+    --accent2:    #7c3aed;
+    --green:      #10b981;
+    --yellow:     #f59e0b;
+    --red:        #ef4444;
+    --orange:     #f97316;
+    --text:       #e2e8f0;
+    --text-muted: #64748b;
+    --font-main:  'IBM Plex Sans', sans-serif;
+    --font-mono:  'IBM Plex Mono', monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0f1829 0%, #111827 50%, #0a1428 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .bank-logo {
+    width: 34px; height: 34px; border-radius: 6px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -1px;
+  }
+  .bank-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .bank-sub  { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 10px; color: var(--green);
+  }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.4)} }
+  .disclaimer {
+    font-size: 10px; color: var(--yellow); font-family: var(--font-mono);
+    background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.2);
+    padding: 3px 8px; border-radius: 3px;
+  }
+
+  /* ── LAYOUT ── */
+  .main { padding: 20px 24px; max-width: 1600px; margin: 0 auto; }
+
+  /* ── SCORE STRIP ── */
+  .score-strip {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;
+    margin-bottom: 20px;
+  }
+  .score-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; position: relative; overflow: hidden;
+  }
+  .score-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .score-card.green::before  { background: var(--green); }
+  .score-card.yellow::before { background: var(--yellow); }
+  .score-card.red::before    { background: var(--red); }
+  .score-card.blue::before   { background: var(--accent); }
+  .score-card.purple::before { background: var(--accent2); }
+  .score-card.orange::before { background: var(--orange); }
+  .score-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .score-value { font-size: 26px; font-weight: 700; font-family: var(--font-mono); line-height: 1; margin-bottom: 4px; }
+  .score-value.green  { color: var(--green); }
+  .score-value.yellow { color: var(--yellow); }
+  .score-value.red    { color: var(--red); }
+  .score-value.blue   { color: var(--accent); }
+  .score-value.purple { color: var(--accent2); }
+  .score-value.orange { color: var(--orange); }
+  .score-delta { font-size: 10px; color: var(--text-muted); }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-32 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  /* ── PANELS ── */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title { font-size: 12px; font-weight: 600; color: var(--text); text-transform: uppercase; letter-spacing: .06em; }
+  .panel-badge {
+    font-family: var(--font-mono); font-size: 10px;
+    padding: 2px 7px; border-radius: 3px; font-weight: 600;
+  }
+  .badge-ai    { background: rgba(124,58,237,.2); color: var(--accent2); border: 1px solid rgba(124,58,237,.3); }
+  .badge-live  { background: rgba(16,185,129,.1);  color: var(--green);  border: 1px solid rgba(16,185,129,.2); }
+  .badge-alert { background: rgba(239,68,68,.1);   color: var(--red);    border: 1px solid rgba(239,68,68,.2); }
+  .panel-body  { padding: 16px; }
+
+  /* ── FRAMEWORK BARS ── */
+  .fw-row { margin-bottom: 12px; }
+  .fw-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .fw-name  { font-size: 11px; font-weight: 600; color: var(--text); }
+  .fw-score { font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+  .fw-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .fw-fill  { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  .fw-meta  { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+
+  /* ── VULN TABLE ── */
+  .vuln-table { width: 100%; border-collapse: collapse; }
+  .vuln-table th { 
+    padding: 7px 10px; text-align: left; font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .vuln-table td { padding: 8px 10px; border-bottom: 1px solid rgba(30,45,71,.5); font-size: 11px; }
+  .vuln-table tr:last-child td { border-bottom: none; }
+  .vuln-table tr:hover td { background: rgba(0,212,255,.03); }
+  .sev-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 3px;
+    font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+  }
+  .sev-critical { background: rgba(239,68,68,.15);  color: #ff6b6b; border: 1px solid rgba(239,68,68,.3); }
+  .sev-high     { background: rgba(249,115,22,.15); color: var(--orange); border: 1px solid rgba(249,115,22,.3); }
+  .sev-medium   { background: rgba(245,158,11,.15); color: var(--yellow); border: 1px solid rgba(245,158,11,.3); }
+  .sev-low      { background: rgba(16,185,129,.1);  color: var(--green);  border: 1px solid rgba(16,185,129,.2); }
+  .ai-score-bar {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ai-mini-bar { flex: 1; height: 4px; background: var(--bg); border-radius: 2px; overflow: hidden; }
+  .ai-mini-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .ai-num { font-family: var(--font-mono); font-size: 10px; color: var(--accent); min-width: 28px; }
+  .itil-tag {
+    font-family: var(--font-mono); font-size: 9px; color: var(--text-muted);
+    background: var(--bg); border: 1px solid var(--border); padding: 1px 5px; border-radius: 2px;
+  }
+
+  /* ── AWS GRID ── */
+  .aws-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .aws-item {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .aws-status-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  .aws-item-name  { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .aws-item-desc  { font-size: 10px; color: var(--text-muted); }
+
+  /* ── RISK MATRIX ── */
+  .risk-matrix { display: grid; grid-template-columns: auto repeat(5, 1fr); gap: 3px; }
+  .rm-axis { font-size: 9px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+  .rm-cell {
+    height: 40px; border-radius: 3px; display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 600; font-family: var(--font-mono); cursor: default;
+    transition: transform .15s; position: relative;
+  }
+  .rm-cell:hover { transform: scale(1.05); z-index: 10; }
+  .rm-low  { background: rgba(16,185,129,.15); color: var(--green); }
+  .rm-med  { background: rgba(245,158,11,.15); color: var(--yellow); }
+  .rm-high { background: rgba(249,115,22,.2);  color: var(--orange); }
+  .rm-crit { background: rgba(239,68,68,.2);   color: #ff6b6b; }
+  .rm-dot  {
+    width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.9);
+    position: absolute; cursor: pointer; animation: pulse 2s infinite;
+  }
+  .rm-dot-tooltip {
+    display: none; position: absolute; bottom: calc(100% + 4px); left: 50%;
+    transform: translateX(-50%); background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 4px 8px; font-size: 9px; white-space: nowrap; z-index: 20;
+  }
+  .rm-cell:hover .rm-dot-tooltip { display: block; }
+
+  /* ── ACTIVITY LOG ── */
+  .log-list { list-style: none; }
+  .log-item { 
+    padding: 8px 0; border-bottom: 1px solid rgba(30,45,71,.5);
+    display: flex; gap: 10px; align-items: flex-start; font-size: 11px;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-time { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); min-width: 40px; margin-top: 2px; }
+  .log-icon { font-size: 13px; line-height: 1.4; }
+  .log-text { color: var(--text); flex: 1; }
+  .log-text b { color: var(--accent); }
+
+  /* ── COSO WHEEL ── */
+  .coso-components { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .coso-comp {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+  }
+  .coso-name  { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .coso-bar   { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+  .coso-fill  { height: 100%; border-radius: 3px; transition: width 1.2s ease; }
+  .coso-stats { font-size: 9px; color: var(--text-muted); font-family: var(--font-mono); }
+
+  /* ── ITIL KPI ── */
+  .itil-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .itil-kpi  {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; text-align: center;
+  }
+  .itil-kpi-val { font-size: 20px; font-weight: 700; font-family: var(--font-mono); margin-bottom: 2px; }
+  .itil-kpi-lbl { font-size: 9px; color: var(--text-muted); }
+
+  /* ── AI AGENT STATUS ── */
+  .agent-list { display: flex; flex-direction: column; gap: 8px; }
+  .agent-card {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .agent-icon { font-size: 18px; }
+  .agent-name { font-size: 11px; font-weight: 600; color: var(--text); }
+  .agent-status { font-size: 9px; color: var(--text-muted); font-family: var(--font-mono); }
+  .agent-right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .agent-metric { font-family: var(--font-mono); font-size: 11px; color: var(--accent); font-weight: 600; }
+  .agent-metric-lbl { font-size: 9px; color: var(--text-muted); }
+  .agent-running { animation: agentPulse 2s infinite; }
+  @keyframes agentPulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tab {
+    padding: 8px 16px; font-size: 11px; font-weight: 500; cursor: pointer;
+    color: var(--text-muted); border-bottom: 2px solid transparent; transition: all .2s;
+    margin-bottom: -1px;
+  }
+  .tab:hover   { color: var(--text); }
+  .tab.active  { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 24px; padding: 16px 24px; border-top: 1px solid var(--border);
+    text-align: center; font-size: 10px; color: var(--text-muted); font-family: var(--font-mono);
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; } 
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header class="header">
+  <div class="header-left">
+    <div class="bank-logo">FC</div>
+    <div>
+      <div class="bank-name">FirstCitizens National Bank</div>
+      <div class="bank-sub">AI-POWERED GRC COMMAND CENTER · SIMULATION ONLY</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="pulse"></div> AI AGENTS ACTIVE</div>
+    <div id="clock" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)"></div>
+    <div class="disclaimer">⚠ TRAINING SIMULATION — NOT REAL BANK DATA</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ── TABS ── -->
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('overview')">📊 GRC Overview</div>
+    <div class="tab" onclick="showTab('vulns')">🔍 Vulnerabilities</div>
+    <div class="tab" onclick="showTab('compliance')">✅ Compliance</div>
+    <div class="tab" onclick="showTab('testing')">🧪 Security Testing</div>
+    <div class="tab" onclick="showTab('risk')">⚠️ Risk Register</div>
+    <div class="tab" onclick="showTab('aws')">☁️ AWS Posture</div>
+  </div>
+
+  <!-- ══════════════════════ TAB: OVERVIEW ══════════════════════ -->
+  <div id="tab-overview" class="tab-content active">
+
+    <!-- Score Strip -->
+    <div class="score-strip">
+      <div class="score-card red">
+        <div class="score-label">Critical Vulns Open</div>
+        <div class="score-value red" id="s-crit">6</div>
+        <div class="score-delta">↑2 from last scan • MTTR: 31h avg</div>
+      </div>
+      <div class="score-card yellow">
+        <div class="score-label">Overall Risk Score</div>
+        <div class="score-value yellow">72<span style="font-size:14px">/100</span></div>
+        <div class="score-delta">Residual after controls: 38</div>
+      </div>
+      <div class="score-card green">
+        <div class="score-label">Avg Compliance</div>
+        <div class="score-value green">84.6<span style="font-size:14px">%</span></div>
+        <div class="score-delta">↑3.2% from last quarter</div>
+      </div>
+      <div class="score-card blue">
+        <div class="score-label">AI Triage Accuracy</div>
+        <div class="score-value blue">94.7<span style="font-size:14px">%</span></div>
+        <div class="score-delta">vs. human baseline: +11.3%</div>
+      </div>
+      <div class="score-card purple">
+        <div class="score-label">ITIL SLA Compliance</div>
+        <div class="score-value purple">97.3<span style="font-size:14px">%</span></div>
+        <div class="score-delta">P1 MTTR: 1h 47min (target: 2h)</div>
+      </div>
+      <div class="score-card orange">
+        <div class="score-label">Security Debt Index</div>
+        <div class="score-value orange">23.4</div>
+        <div class="score-delta">Days of unresolved risk exposure</div>
+      </div>
+    </div>
+
+    <!-- Row 1: Framework Compliance + AI Agents -->
+    <div class="grid-32">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Multi-Framework Compliance Dashboard</span>
+          <span class="panel-badge badge-ai">🤖 AI-SCORED</span>
+        </div>
+        <div class="panel-body" id="fw-bars"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">AI Agent Status</span>
+          <span class="panel-badge badge-live">● LIVE</span>
+        </div>
+        <div class="panel-body">
+          <div class="agent-list">
+            <div class="agent-card">
+              <div class="agent-icon">🔍</div>
+              <div>
+                <div class="agent-name">VULN-AI Agent v2</div>
+                <div class="agent-status agent-running">● SCANNING — Tenable.io + AWS Inspector</div>
+              </div>
+              <div class="agent-right">
+                <div class="agent-metric">8 findings</div>
+                <div class="agent-metric-lbl">last scan</div>
+              </div>
+            </div>
+            <div class="agent-card">
+              <div class="agent-icon">✅</div>
+              <div>
+                <div class="agent-name">COMPLIANCE-AI Agent</div>
+                <div class="agent-status">● IDLE — Next run: 02:00 UTC</div>
+              </div>
+              <div class="agent-right">
+                <div class="agent-metric">84.6%</div>
+                <div class="agent-metric-lbl">avg score</div>
+              </div>
+            </div>
+            <div class="agent-card">
+              <div class="agent-icon">🧪</div>
+              <div>
+                <div class="agent-name">TESTING-AI Agent</div>
+                <div class="agent-status agent-running">● DAST RUNNING — Banking Portal</div>
+              </div>
+              <div class="agent-right">
+                <div class="agent-metric">8 tests</div>
+                <div class="agent-metric-lbl">5 failed</div>
+              </div>
+            </div>
+            <div class="agent-card">
+              <div class="agent-icon">⚠️</div>
+              <div>
+                <div class="agent-name">RISK-AI Agent</div>
+                <div class="agent-status">● IDLE — Next risk scoring: 06:00 UTC</div>
+              </div>
+              <div class="agent-right">
+                <div class="agent-metric">142 risks</div>
+                <div class="agent-metric-lbl">catalogued</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Risk Matrix + Activity Log -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">COSO ERM Risk Heat Map</span>
+          <span class="panel-badge badge-ai">🤖 AI-SCORED</span>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <div style="font-size:10px;color:var(--text-muted)">IMPACT →</div>
+          </div>
+          <div id="risk-matrix"></div>
+          <div style="margin-top:10px;display:flex;gap:16px;font-size:9px;color:var(--text-muted)">
+            <span><span style="color:var(--green)">■</span> Low</span>
+            <span><span style="color:var(--yellow)">■</span> Medium</span>
+            <span><span style="color:var(--orange)">■</span> High</span>
+            <span><span style="color:#ff6b6b">■</span> Critical</span>
+            <span>● = Active Risk</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">AI Agent Activity Log</span>
+          <span class="panel-badge badge-live">● LIVE</span>
+        </div>
+        <div class="panel-body" style="max-height:280px;overflow-y:auto">
+          <ul class="log-list" id="activity-log"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: ITIL KPIs + COSO Components -->
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">ITIL 4 Service Performance KPIs</span>
+          <span class="panel-badge badge-live">● LIVE</span>
+        </div>
+        <div class="panel-body">
+          <div class="itil-kpis">
+            <div class="itil-kpi">
+              <div class="itil-kpi-val" style="color:var(--green)">1h47m</div>
+              <div class="itil-kpi-lbl">P1 Avg MTTR (target: 2h)</div>
+            </div>
+            <div class="itil-kpi">
+              <div class="itil-kpi-val" style="color:var(--accent)">97.3%</div>
+              <div class="itil-kpi-lbl">SLA Compliance Rate</div>
+            </div>
+            <div class="itil-kpi">
+              <div class="itil-kpi-val" style="color:var(--green)">4min</div>
+              <div class="itil-kpi-lbl">Lateral Move Detection</div>
+            </div>
+            <div class="itil-kpi">
+              <div class="itil-kpi-val" style="color:var(--yellow)">94%</div>
+              <div class="itil-kpi-lbl">CAB Change Compliance</div>
+            </div>
+            <div class="itil-kpi">
+              <div class="itil-kpi-val" style="color:var(--accent2)">47</div>
+              <div class="itil-kpi-lbl">Std Change Templates</div>
+            </div>
+            <div class="itil-kpi">
+              <div class="itil-kpi-val" style="color:var(--orange)">31h</div>
+              <div class="itil-kpi-lbl">Critical Vuln MTTR (24h target)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">COSO ERM Component Maturity</span>
+          <span class="panel-badge badge-ai">🤖 AI-ASSESSED</span>
+        </div>
+        <div class="panel-body">
+          <div class="coso-components" id="coso-comps"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end tab-overview -->
+
+  <!-- ══════════════════════ TAB: VULNERABILITIES ══════════════════════ -->
+  <div id="tab-vulns" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">AI-Triaged Vulnerability Register</span>
+        <span class="panel-badge badge-ai">🤖 AI PRIORITY SCORED</span>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div style="overflow-x:auto">
+        <table class="vuln-table">
+          <thead>
+            <tr>
+              <th>Vuln ID</th>
+              <th>Severity</th>
+              <th>Title</th>
+              <th>Asset</th>
+              <th>Environment</th>
+              <th>CVE</th>
+              <th>AI Score</th>
+              <th>Compliance Impact</th>
+              <th>ITIL Change</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="vuln-tbody"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TAB: COMPLIANCE ══════════════════════ -->
+  <div id="tab-compliance" class="tab-content">
+    <div id="compliance-detail"></div>
+  </div>
+
+  <!-- ══════════════════════ TAB: TESTING ══════════════════════ -->
+  <div id="tab-testing" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">DAST / SAST / Pen Test Findings — OWASP + NIST Aligned</span>
+        <span class="panel-badge badge-ai">🤖 AI ORCHESTRATED</span>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div style="overflow-x:auto">
+        <table class="vuln-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Sev</th>
+              <th>Title</th>
+              <th>Target</th>
+              <th>OWASP</th>
+              <th>NIST</th>
+              <th>CVSS</th>
+              <th>Result</th>
+              <th>Compliance Refs</th>
+            </tr>
+          </thead>
+          <tbody id="test-tbody"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TAB: RISK ══════════════════════ -->
+  <div id="tab-risk" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Enterprise Risk Register — COSO ERM + COBIT APO12</span>
+        <span class="panel-badge badge-ai">🤖 AI RISK SCORED</span>
+      </div>
+      <div class="panel-body" style="padding:0">
+        <div style="overflow-x:auto">
+        <table class="vuln-table">
+          <thead>
+            <tr>
+              <th>Risk ID</th>
+              <th>Category</th>
+              <th>Risk Statement</th>
+              <th>Likelihood</th>
+              <th>Impact</th>
+              <th>Inherent</th>
+              <th>Controls</th>
+              <th>Residual</th>
+              <th>Trend</th>
+              <th>Owner</th>
+            </tr>
+          </thead>
+          <tbody id="risk-tbody"></tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════ TAB: AWS ══════════════════════ -->
+  <div id="tab-aws" class="tab-content">
+    <div class="score-strip" style="grid-template-columns:repeat(4,1fr)">
+      <div class="score-card green">
+        <div class="score-label">Security Hub Score</div>
+        <div class="score-value green">87.4<span style="font-size:14px">%</span></div>
+        <div class="score-delta">CIS Benchmark + PCI-DSS active</div>
+      </div>
+      <div class="score-card yellow">
+        <div class="score-label">GuardDuty Findings</div>
+        <div class="score-value yellow">14</div>
+        <div class="score-delta">3 High · 11 Medium (30-day window)</div>
+      </div>
+      <div class="score-card green">
+        <div class="score-label">Macie Data Findings</div>
+        <div class="score-value green">1</div>
+        <div class="score-delta">S3 public bucket — remediated</div>
+      </div>
+      <div class="score-card blue">
+        <div class="score-label">Config Compliance</div>
+        <div class="score-value blue">94.1<span style="font-size:14px">%</span></div>
+        <div class="score-delta">11 NON_COMPLIANT rules open</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">AWS Security Services — Well-Architected Security Pillar</span>
+        <span class="panel-badge badge-live">● LIVE</span>
+      </div>
+      <div class="panel-body">
+        <div id="aws-services"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<div class="footer">
+  FIRSTCITIZENS NATIONAL BANK — GRC AI SIMULATION &nbsp;|&nbsp; TRAINING PURPOSE ONLY &nbsp;|&nbsp;
+  Frameworks: NIST CSF 2.0 · ISO/IEC 27001:2022 · COBIT 2019 · COSO ERM · ITIL 4 · AWS Well-Architected · PCI-DSS v4.0 · FFIEC CAT &nbsp;|&nbsp;
+  AI Agents: VULN-AI · COMPLIANCE-AI · TESTING-AI · RISK-AI
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════
+
+const FRAMEWORKS = [
+  { name: "NIST CSF 2.0",            score: 88.3, compliant: 4, partial: 2, na: 0, color: "#00d4ff", icon: "🏛️" },
+  { name: "ISO/IEC 27001:2022",      score: 82.0, compliant: 3, partial: 2, na: 0, color: "#10b981", icon: "🔒" },
+  { name: "COBIT 2019",              score: 87.5, compliant: 3, partial: 1, na: 0, color: "#7c3aed", icon: "⚙️" },
+  { name: "COSO ERM",                score: 83.3, compliant: 2, partial: 1, na: 0, color: "#f59e0b", icon: "📋" },
+  { name: "ITIL 4",                  score: 80.0, compliant: 1, partial: 2, na: 0, color: "#f97316", icon: "🔄" },
+  { name: "AWS Well-Architected",    score: 87.5, compliant: 3, partial: 1, na: 0, color: "#ec4899", icon: "☁️" },
+  { name: "PCI-DSS v4.0",            score: 79.0, compliant: 5, partial: 3, na: 1, color: "#06b6d4", icon: "💳" },
+  { name: "FFIEC CAT",               score: 86.0, compliant: 4, partial: 1, na: 0, color: "#84cc16", icon: "🏦" },
+];
+
+const VULNS = [
+  { id:"FCNB-VLN-A1B2", sev:"Critical", title:"PAN-OS OS Command Injection (CVE-2024-3400)", asset:"FCNB-VPN-PaloAlto-01", env:"on-prem", cve:"CVE-2024-3400", ai:97, refs:"NIST SC-7 · ISO A.8.22 · PCI 1.3", itil:"CHG-88412", status:"In Progress" },
+  { id:"FCNB-VLN-C3D4", sev:"Critical", title:"AWS S3 Public Bucket — PCI Data Scope", asset:"AWS-S3-fcnb-statements-prod", env:"aws-prod", cve:null, ai:95, refs:"PCI 3.4 · NIST AC-3 · SOC2 CC6.1", itil:"CHG-88499", status:"In Progress" },
+  { id:"FCNB-VLN-E5F6", sev:"Critical", title:"Outlook RCE — CVE-2024-21413", asset:"Corp-Endpoints-All", env:"on-prem", cve:"CVE-2024-21413", ai:93, refs:"NIST SI-3 · ISO A.8.8 · PCI 6.3.3", itil:"CHG-88501", status:"Open" },
+  { id:"FCNB-VLN-G7H8", sev:"Critical", title:"ConnectWise ScreenConnect Auth Bypass", asset:"ScreenConnect-SupportServer", env:"on-prem", cve:"CVE-2024-1709", ai:91, refs:"NIST AC-17 · ISO A.8.5 · PCI 8.2", itil:"CHG-88521", status:"Open" },
+  { id:"FCNB-VLN-I9J0", sev:"Critical", title:"Jenkins Arbitrary File Read", asset:"FCNB-Jenkins-CICD", env:"on-prem", cve:"CVE-2024-23897", ai:89, refs:"NIST SA-11 · ISO A.8.25 · PCI 6.2.4", itil:"CHG-88534", status:"In Progress" },
+  { id:"FCNB-VLN-K1L2", sev:"Critical", title:"PHP CGI Argument Injection", asset:"FCNB-WebPortal-PHP", env:"aws-prod", cve:"CVE-2024-4577", ai:87, refs:"NIST SI-2 · ISO A.8.8 · COBIT APO12", itil:"CHG-88552", status:"Open" },
+  { id:"FCNB-VLN-M3N4", sev:"High", title:"HTTP/2 Rapid Reset DDoS", asset:"AWS-API-Gateway-Prod", env:"aws-prod", cve:"CVE-2023-44487", ai:74, refs:"NIST SC-5 · ISO A.8.6 · COBIT DSS04", itil:"CHG-88561", status:"Open" },
+  { id:"FCNB-VLN-O5P6", sev:"Medium", title:"TLS 1.0/1.1 on Core Banking API", asset:"CoreBanking-API-Endpoint", env:"on-prem", cve:null, ai:61, refs:"PCI 4.2.1 · NIST SC-8 · ISO A.8.24", itil:"CHG-88599", status:"In Progress" },
+];
+
+const TEST_FINDINGS = [
+  { id:"TST-1001", sev:"Critical", title:"SQL Injection — /api/v2/transactions", target:"/api/v2/transactions", owasp:"A03:2021 Injection", nist:"NIST SI-10", cvss:9.8, result:"FAIL", refs:"PCI 6.2.4 · ISO A.8.28" },
+  { id:"TST-1002", sev:"Critical", title:"BOLA / IDOR — Account API", target:"/api/v2/accounts/{id}", owasp:"A01:2021 Broken Access", nist:"NIST AC-3", cvss:8.8, result:"FAIL", refs:"PCI 7.2 · OWASP API1" },
+  { id:"TST-1003", sev:"Critical", title:"PAN Exposed in API Response", target:"/api/v2/cards", owasp:"A02:2021 Crypto Failures", nist:"NIST SC-28", cvss:7.5, result:"FAIL", refs:"PCI 3.4.1 · ISO A.8.10" },
+  { id:"TST-1004", sev:"High", title:"No Rate Limiting on /auth/login", target:"/auth/login", owasp:"A07:2021 Auth Failures", nist:"NIST IA-11", cvss:7.5, result:"FAIL", refs:"PCI 8.3.4 · FFIEC Auth" },
+  { id:"TST-1005", sev:"Critical", title:"Log4j 2.14.1 in Core Banking Classpath", target:"CoreBanking-T24-Middleware", owasp:"A06:2021 Outdated Components", nist:"NIST SA-15", cvss:10.0, result:"FAIL", refs:"NIST SI-2 · PCI 6.3.3" },
+  { id:"TST-1006", sev:"Medium", title:"Missing CSP Header — Online Banking Portal", target:"banking.fcnb.com", owasp:"A05:2021 Misconfiguration", nist:"NIST SI-10", cvss:6.1, result:"FAIL", refs:"OWASP ASVS V14.4" },
+  { id:"TST-1007", sev:"High", title:"SWIFT TLS Certificate Expiry (12 days)", target:"swift-gw.fcnb-internal.com", owasp:"—", nist:"NIST SC-8", cvss:null, result:"WARN", refs:"ISO A.8.24 · PCI 4.2.1" },
+  { id:"TST-1008", sev:"Medium", title:"CloudTrail Gaps — us-west-2 Region", target:"AWS Account — us-west-2", owasp:"A09:2021 Logging Failures", nist:"NIST AU-2", cvss:5.0, result:"FAIL", refs:"PCI 10.2 · SOC2 CC7.2" },
+];
+
+const RISKS = [
+  { id:"RSK-001", cat:"Cyber / Technology", stmt:"Ransomware attack targeting core banking — data encryption + service disruption", like:3, imp:5, inh:15, ctrl:"EDR · Backups · IRP · MFA", res:6, trend:"↔ Stable", owner:"CISO" },
+  { id:"RSK-002", cat:"Third Party / Supply Chain", stmt:"Critical vendor (Temenos T24) compromise via supply chain attack", like:2, imp:5, inh:10, ctrl:"Vendor risk program · SCA scanning", res:4, trend:"↑ Increasing", owner:"Vendor Risk" },
+  { id:"RSK-003", cat:"Compliance / Regulatory", stmt:"PCI-DSS v4.0 non-compliance — TLS 1.0 on banking API", like:4, imp:4, inh:16, ctrl:"Remediation in progress (CHG-88599)", res:8, trend:"↓ Decreasing", owner:"GRC Team" },
+  { id:"RSK-004", cat:"Data / Privacy", stmt:"Customer PII exposure via S3 misconfiguration", like:3, imp:4, inh:12, ctrl:"Macie · Config · S3 Block Public Access", res:3, trend:"↓ Resolved", owner:"Cloud Sec" },
+  { id:"RSK-005", cat:"Identity & Access", stmt:"Privileged account takeover via credential stuffing on banking portal", like:3, imp:4, inh:12, ctrl:"Rate limiting · MFA · CrowdStrike", res:5, trend:"↔ Stable", owner:"IAM Team" },
+  { id:"RSK-006", cat:"Business Continuity", stmt:"SWIFT messaging outage due to TLS certificate expiry", like:4, imp:3, inh:12, ctrl:"Certificate monitoring — partial", res:8, trend:"↑ Urgent", owner:"Payments" },
+  { id:"RSK-007", cat:"Insider Threat", stmt:"Privileged user exfiltration of customer data", like:2, imp:5, inh:10, ctrl:"PAM · DLP · Splunk UEBA", res:3, trend:"↔ Stable", owner:"Security Ops" },
+];
+
+const AWS_SERVICES = [
+  { name:"AWS Security Hub", icon:"🛡️", status:"green", desc:"Enabled all regions · CIS Benchmark + PCI-DSS standards active · 14 critical findings last 30 days", score:"87.4%", ctrl:"NIST DE.CM · ISO A.8.16" },
+  { name:"Amazon GuardDuty", icon:"🔍", status:"green", desc:"ML-based threat detection · Malware Protection enabled · 14 active findings (3 High, 11 Med)", score:"Active", ctrl:"NIST DE.AE · FFIEC CAT" },
+  { name:"AWS Config", icon:"⚙️", status:"yellow", desc:"94.1% compliance · 11 NON_COMPLIANT rules · Org-wide aggregator enabled · 3 managed rules auto-remediated", score:"94.1%", ctrl:"COBIT BAI09 · ISO A.8.1" },
+  { name:"Amazon Macie", icon:"🔎", status:"yellow", desc:"PII/PCI data discovery · 1 critical finding: S3 public bucket (remediated) · 847 S3 objects scanned", score:"1 finding", ctrl:"PCI 3.4 · ISO A.5.33" },
+  { name:"AWS WAF + Shield", icon:"🛡️", status:"yellow", desc:"WAF deployed CloudFront+APIGW · Shield Advanced: 3 of 5 ALBs · HTTP/2 rate-limit rules active", score:"Partial", ctrl:"NIST SC-5 · ISO A.8.6" },
+  { name:"AWS KMS", icon:"🔑", status:"green", desc:"CMK rotation enabled · S3/RDS/EBS encrypted · Key usage audited via CloudTrail · 0 key policy violations", score:"100%", ctrl:"ISO A.8.24 · PCI 3.5" },
+  { name:"AWS CloudTrail", icon:"📋", status:"yellow", desc:"Org trail: enabled 3/4 regions · MISS: us-west-2 management events · Logs → S3 + CloudWatch", score:"75%", ctrl:"NIST AU-2 · SOC2 CC7.2" },
+  { name:"Amazon Inspector", icon:"🔬", status:"green", desc:"EC2 + ECR container scanning · Coverage: 94% of instances · 23 findings this month (6 Critical resolved)", score:"94% cov.", ctrl:"NIST ID.RA · ISO A.8.8" },
+  { name:"AWS IAM / Cognito", icon:"🪪", status:"yellow", desc:"IAM Access Analyzer: 0 cross-account issues · 7 roles with wildcard actions (CHG-92341) · SCPs applied", score:"Partial", ctrl:"NIST PR.AA · PCI 7.2" },
+  { name:"AWS Detective", icon:"🕵️", status:"green", desc:"Security investigation enabled · GuardDuty findings automatically linked · SIEM Splunk integration active", score:"Active", ctrl:"NIST RS.AN · ISO A.5.28" },
+];
+
+const COSO_DATA = [
+  { name:"Governance & Culture", score:90, color:"#00d4ff",  detail:"Board Risk Committee · CISO reporting · Culture survey: 87% aware" },
+  { name:"Strategy & Obj-Setting", score:88, color:"#10b981", detail:"Risk Appetite Statement 2024 · KRI dashboard embedded in strategy" },
+  { name:"Performance",           score:75, color:"#f59e0b",  detail:"Risk ID: 78% with scores · 3P risk: 67% complete" },
+  { name:"Review & Revision",     score:85, color:"#7c3aed",  detail:"Quarterly GRC review · Post-incident lessons learned" },
+  { name:"Info, Comm & Reporting",score:82, color:"#f97316",  detail:"Monthly CISO board brief · Real-time KRI dashboard" },
+];
+
+const LOG_ITEMS = [
+  { time:"now",   icon:"🤖", text:"<b>VULN-AI</b>: Critical vuln CVE-2024-3400 auto-triaged → AI Score 97 → CHG-88412 created → NetworkSecurity@fcnb assigned" },
+  { time:"2m",    icon:"☁️", text:"<b>AWS Config</b>: s3-bucket-public-access-prohibited — NON_COMPLIANT on fcnb-dev-backups → RISK-AI scored 8.4 → alert raised" },
+  { time:"5m",    icon:"✅", text:"<b>COMPLIANCE-AI</b>: ISO 27001 A.8.8 re-assessed → Partial (MTTR breach 7h avg over target) → gap report updated" },
+  { time:"8m",    icon:"🧪", text:"<b>TESTING-AI</b>: DAST scan complete — 5 FAIL, 1 WARN, 2 PASS — SQL injection confirmed on /api/v2/transactions" },
+  { time:"12m",   icon:"🔔", text:"<b>GuardDuty</b>: Unusual API call from unknown IP (104.21.xx.xx) → S3 bucket listing attempt → Splunk SIEM alerted" },
+  { time:"18m",   icon:"🤖", text:"<b>RISK-AI</b>: RSK-006 trend upgraded to ↑ Urgent — SWIFT TLS cert expires 12 days → Payments team auto-notified" },
+  { time:"25m",   icon:"⚙️", text:"<b>ITIL Change</b>: CHG-88599 (TLS 1.0 remediation) approved by CAB — implementation scheduled +48h" },
+  { time:"31m",   icon:"🔍", text:"<b>VULN-AI</b>: False positive detected — TST-1009 Log4j on legacy test host (non-production) → closed, CMDB updated" },
+  { time:"45m",   icon:"✅", text:"<b>COMPLIANCE-AI</b>: PCI-DSS 10.2 gap confirmed — CloudTrail us-west-2 missing → auto-remediation runbook triggered" },
+  { time:"1h",    icon:"🛡️", text:"<b>CrowdStrike</b>: Lateral movement attempt detected → contained in 4min → CHG-88602 raised → Red team exercise logged" },
+];
+
+// ═══════════════════════════════════════
+//  RENDER FUNCTIONS
+// ═══════════════════════════════════════
+
+function sevClass(s){
+  if(s==="Critical") return "sev-critical";
+  if(s==="High")     return "sev-high";
+  if(s==="Medium")   return "sev-medium";
+  return "sev-low";
+}
+
+function renderFrameworks(){
+  const el = document.getElementById("fw-bars");
+  el.innerHTML = FRAMEWORKS.map(f => `
+    <div class="fw-row">
+      <div class="fw-header">
+        <span class="fw-name">${f.icon} ${f.name}</span>
+        <span class="fw-score" style="color:${f.color}">${f.score}%</span>
+      </div>
+      <div class="fw-track">
+        <div class="fw-fill" style="width:0%;background:${f.color}" data-target="${f.score}"></div>
+      </div>
+      <div class="fw-meta">${f.compliant} Compliant · ${f.partial} Partial · ${f.na} N/A</div>
+    </div>
+  `).join("");
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll(".fw-fill").forEach(el => {
+      el.style.width = el.dataset.target + "%";
+    });
+  }, 100);
+}
+
+function renderVulns(){
+  const tbody = document.getElementById("vuln-tbody");
+  tbody.innerHTML = VULNS.map(v => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted)">${v.id}</td>
+      <td><span class="sev-badge ${sevClass(v.sev)}">${v.sev.toUpperCase()}</span></td>
+      <td style="font-weight:500;max-width:220px">${v.title}</td>
+      <td style="font-size:10px;color:var(--accent)">${v.asset}</td>
+      <td><span style="font-size:9px;padding:1px 5px;border-radius:2px;background:${v.env.includes('aws')?'rgba(0,212,255,.1)':'rgba(124,58,237,.1)'};color:${v.env.includes('aws')?'var(--accent)':'var(--accent2)'}">${v.env}</span></td>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted)">${v.cve||'—'}</td>
+      <td>
+        <div class="ai-score-bar">
+          <div class="ai-mini-bar"><div class="ai-mini-fill" style="width:${v.ai}%"></div></div>
+          <span class="ai-num">${v.ai}</span>
+        </div>
+      </td>
+      <td style="font-size:9px;color:var(--text-muted);max-width:150px">${v.refs}</td>
+      <td><span class="itil-tag">${v.itil}</span></td>
+      <td><span style="font-size:9px;padding:1px 5px;border-radius:2px;background:${v.status==='In Progress'?'rgba(245,158,11,.1)':'rgba(239,68,68,.1)'};color:${v.status==='In Progress'?'var(--yellow)':'var(--red)'}">${v.status}</span></td>
+    </tr>
+  `).join("");
+}
+
+function renderTestFindings(){
+  const tbody = document.getElementById("test-tbody");
+  tbody.innerHTML = TEST_FINDINGS.map(f => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted)">${f.id}</td>
+      <td><span class="sev-badge ${sevClass(f.sev)}">${f.sev.toUpperCase()}</span></td>
+      <td style="font-weight:500;max-width:200px">${f.title}</td>
+      <td style="font-size:10px;color:var(--text-muted);font-family:var(--font-mono)">${f.target}</td>
+      <td style="font-size:9px;color:var(--accent2)">${f.owasp}</td>
+      <td style="font-family:var(--font-mono);font-size:9px">${f.nist}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:${f.cvss>=9?'var(--red)':f.cvss>=7?'var(--orange)':'var(--yellow)'}">${f.cvss||'—'}</td>
+      <td><span style="font-size:9px;padding:1px 6px;border-radius:2px;font-weight:600;background:${f.result==='FAIL'?'rgba(239,68,68,.15)':f.result==='WARN'?'rgba(245,158,11,.15)':'rgba(16,185,129,.15)'};color:${f.result==='FAIL'?'var(--red)':f.result==='WARN'?'var(--yellow)':'var(--green)'}">${f.result}</span></td>
+      <td style="font-size:9px;color:var(--text-muted)">${f.refs}</td>
+    </tr>
+  `).join("");
+}
+
+function renderRisks(){
+  const tbody = document.getElementById("risk-tbody");
+  const riskColor = r => r>=15?'var(--red)':r>=10?'var(--orange)':r>=5?'var(--yellow)':'var(--green)';
+  tbody.innerHTML = RISKS.map(r => `
+    <tr>
+      <td style="font-family:var(--font-mono);font-size:9px;color:var(--text-muted)">${r.id}</td>
+      <td style="font-size:10px;color:var(--accent2)">${r.cat}</td>
+      <td style="max-width:240px;font-size:11px">${r.stmt}</td>
+      <td style="text-align:center;font-family:var(--font-mono)">${r.like}/5</td>
+      <td style="text-align:center;font-family:var(--font-mono)">${r.imp}/5</td>
+      <td style="text-align:center;font-family:var(--font-mono);font-weight:700;color:${riskColor(r.inh)}">${r.inh}</td>
+      <td style="font-size:9px;color:var(--text-muted);max-width:160px">${r.ctrl}</td>
+      <td style="text-align:center;font-family:var(--font-mono);font-weight:700;color:${riskColor(r.res)}">${r.res}</td>
+      <td style="font-size:11px">${r.trend}</td>
+      <td style="font-size:10px;color:var(--accent)">${r.owner}</td>
+    </tr>
+  `).join("");
+}
+
+function renderCompliance(){
+  const el = document.getElementById("compliance-detail");
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      ${FRAMEWORKS.map(f => `
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">${f.icon} ${f.name}</span>
+            <span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:${f.color}">${f.score}%</span>
+          </div>
+          <div class="panel-body">
+            <div class="fw-track" style="height:8px;margin-bottom:10px">
+              <div class="fw-fill" style="width:${f.score}%;background:${f.color};height:100%"></div>
+            </div>
+            <div style="display:flex;gap:8px;font-size:10px;margin-bottom:8px">
+              <span style="color:var(--green)">✅ ${f.compliant} Compliant</span>
+              <span style="color:var(--yellow)">⚠️ ${f.partial} Partial</span>
+              <span style="color:var(--text-muted)">N/A ${f.na}</span>
+            </div>
+            <div style="font-size:9px;color:var(--text-muted)">
+              Coverage: ${Math.round((f.compliant+f.partial)/(f.compliant+f.partial+1)*100)}% tested &nbsp;·&nbsp; 
+              AI confidence: 89%
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderRiskMatrix(){
+  const labels = ["VL","L","M","H","VH"];
+  const matrix = [
+    ["low","low","med","high","crit"],
+    ["low","med","med","high","crit"],
+    ["low","med","high","crit","crit"],
+    ["med","high","high","crit","crit"],
+    ["high","high","crit","crit","crit"],
+  ];
+  const risks_dots = [
+    { row:4,col:4, label:"RSK-001 Ransomware" },
+    { row:3,col:3, label:"RSK-003 PCI Non-Compliance" },
+    { row:2,col:4, label:"RSK-002 Supply Chain" },
+    { row:2,col:3, label:"RSK-005 Credential Stuffing" },
+    { row:3,col:2, label:"RSK-006 SWIFT Cert" },
+  ];
+  const classMap = { low:"rm-low", med:"rm-med", high:"rm-high", crit:"rm-crit" };
+  const el = document.getElementById("risk-matrix");
+  
+  let html = `<div style="display:grid;grid-template-columns:24px repeat(5,1fr);gap:3px;font-size:9px">`;
+  // Header row
+  html += `<div></div>`;
+  ["L","ML","M","MH","H"].forEach(h => {
+    html += `<div style="text-align:center;color:var(--text-muted);padding-bottom:3px">${h}</div>`;
+  });
+  
+  // Rows (5=top, 1=bottom)
+  for(let r=4; r>=0; r--){
+    html += `<div style="display:flex;align-items:center;justify-content:center;color:var(--text-muted)">${labels[r]}</div>`;
+    for(let c=0; c<5; c++){
+      const cls = classMap[matrix[r][c]];
+      const dot = risks_dots.find(d=>d.row===r+1&&d.col===c+1);
+      html += `<div class="rm-cell ${cls}">${dot?`<div class="rm-dot"><div class="rm-dot-tooltip">${dot.label}</div></div>`:''}`;
+      html += `</div>`;
+    }
+  }
+  html += `</div>`;
+  html += `<div style="margin-top:6px;display:flex;gap:6px;font-size:9px;color:var(--text-muted)"><span>← LIKELIHOOD →</span></div>`;
+  el.innerHTML = html;
+}
+
+function renderAWS(){
+  const el = document.getElementById("aws-services");
+  const statusColor = s => s==="green"?"var(--green)":s==="yellow"?"var(--yellow)":"var(--red)";
+  el.innerHTML = `<div class="aws-grid">
+    ${AWS_SERVICES.map(s => `
+      <div class="aws-item">
+        <div class="aws-status-dot" style="background:${statusColor(s.status)}"></div>
+        <div style="flex:1">
+          <div class="aws-item-name">${s.icon} ${s.name}</div>
+          <div class="aws-item-desc">${s.desc}</div>
+          <div style="margin-top:4px;font-size:9px;color:var(--text-muted)">${s.ctrl}</div>
+        </div>
+        <div style="font-family:var(--font-mono);font-size:10px;color:${statusColor(s.status)};min-width:55px;text-align:right">${s.score}</div>
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+function renderCOSO(){
+  const el = document.getElementById("coso-comps");
+  el.innerHTML = COSO_DATA.map(c => `
+    <div class="coso-comp">
+      <div class="coso-name">${c.name}</div>
+      <div class="coso-bar"><div class="coso-fill" style="width:${c.score}%;background:${c.color}" data-target="${c.score}"></div></div>
+      <div class="coso-stats">${c.score}% maturity — ${c.detail}</div>
+    </div>
+  `).join("");
+}
+
+function renderActivityLog(){
+  const el = document.getElementById("activity-log");
+  el.innerHTML = LOG_ITEMS.map(l => `
+    <li class="log-item">
+      <span class="log-time">${l.time}</span>
+      <span class="log-icon">${l.icon}</span>
+      <span class="log-text">${l.text}</span>
+    </li>
+  `).join("");
+}
+
+// ═══════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("active"));
+  event.target.classList.add("active");
+  document.getElementById("tab-"+name).classList.add("active");
+  // Re-animate fw bars after tab switch
+  if(name==="compliance"){
+    setTimeout(() => {
+      document.querySelectorAll(".fw-fill").forEach(el => {
+        el.style.width = el.dataset.target + "%";
+      });
+    }, 100);
+  }
+}
+
+// ═══════════════════════════════════════
+//  CLOCK
+// ═══════════════════════════════════════
+function updateClock(){
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.toISOString().replace("T"," ").substring(0,19) + " UTC";
+}
+
+// ═══════════════════════════════════════
+//  LIVE LOG SIMULATION
+// ═══════════════════════════════════════
+const LIVE_EVENTS = [
+  "🤖 <b>VULN-AI</b>: New CVE-2024-3400 exploit variant detected — threat intel updated",
+  "☁️ <b>GuardDuty</b>: Unusual S3 API call pattern detected → auto-triaged LOW risk",
+  "✅ <b>COMPLIANCE-AI</b>: PCI-DSS 4.2.1 re-test scheduled after CHG-88599 completion",
+  "🔍 <b>TESTING-AI</b>: SAST scan launched on FCNB-WebPortal-PHP — 0 new findings",
+  "⚙️ <b>AWS Config</b>: s3-bucket-server-side-encryption-enabled — all 47 buckets PASS",
+  "🤖 <b>RISK-AI</b>: RSK-003 residual risk reduced 16→8 after CHG-88599 partial completion",
+];
+
+let liveIdx = 0;
+function addLiveLog(){
+  const el = document.getElementById("activity-log");
+  if(!el) return;
+  const li = document.createElement("li");
+  li.className = "log-item";
+  li.style.background = "rgba(0,212,255,.05)";
+  li.innerHTML = `<span class="log-time">now</span><span class="log-icon">⚡</span><span class="log-text">${LIVE_EVENTS[liveIdx % LIVE_EVENTS.length]}</span>`;
+  el.insertBefore(li, el.firstChild);
+  if(el.children.length > 15) el.removeChild(el.lastChild);
+  liveIdx++;
+  setTimeout(()=>li.style.background="", 2000);
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  renderFrameworks();
+  renderVulns();
+  renderTestFindings();
+  renderRisks();
+  renderCompliance();
+  renderRiskMatrix();
+  renderAWS();
+  renderCOSO();
+  renderActivityLog();
+  updateClock();
+  setInterval(updateClock, 1000);
+  setInterval(addLiveLog, 8000);
+});
+</script>
+</body>
+</html>

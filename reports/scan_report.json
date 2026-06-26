@@ -1,0 +1,205 @@
+{
+  "scan_metadata": {
+    "scan_id": "SCN-1F3EC8CA",
+    "scanner": "Tenable.io + AWS Inspector + Custom DAST",
+    "scan_date": "2026-06-25T01:08:54.389763",
+    "targets_scanned": 8,
+    "agent": "FCNB-VulnAI-Agent-v2"
+  },
+  "summary": {
+    "critical": 6,
+    "high": 1,
+    "medium": 1,
+    "low": 0,
+    "total": 8
+  },
+  "vulnerabilities": [
+    {
+      "vuln_id": "FCNB-VLN-DEA035E6",
+      "cve_id": "CVE-2024-3400",
+      "title": "PAN-OS OS Command Injection in GlobalProtect VPN",
+      "severity": "Critical",
+      "cvss_score": 10.0,
+      "ai_priority_score": 100.0,
+      "asset": "AWS-S3-fcnb-statements-prod",
+      "asset_type": "AWS Cloud Workload",
+      "environment": "aws-prod",
+      "exploitable_in_wild": true,
+      "lateral_movement_risk": true,
+      "data_exposure_risk": true,
+      "compliance_impact": [
+        "NIST SC-7",
+        "ISO 27001 A.8.22",
+        "PCI-DSS 1.3",
+        "FFIEC CAT"
+      ],
+      "recommended_action": "Upgrade to PAN-OS 11.1.2-h3 or later. Apply temp mitigation per Palo Alto advisory PA-2024-0005.",
+      "assigned_to": "CloudSecurity@fcnb.internal",
+      "itil_change_id": "CHG-FCNB-67985",
+      "status": "Open"
+    },
+    {
+      "vuln_id": "FCNB-VLN-06E862BF",
+      "cve_id": "CVE-2024-23897",
+      "title": "Jenkins Arbitrary File Read via CLI",
+      "severity": "Critical",
+      "cvss_score": 9.8,
+      "ai_priority_score": 100.0,
+      "asset": "FCNB-VPN-PaloAlto-01",
+      "asset_type": "Network Device",
+      "environment": "on-prem",
+      "exploitable_in_wild": true,
+      "lateral_movement_risk": true,
+      "data_exposure_risk": true,
+      "compliance_impact": [
+        "NIST SA-11",
+        "ISO 27001 A.8.25",
+        "PCI-DSS 6.2.4"
+      ],
+      "recommended_action": "Upgrade Jenkins to 2.442+. Disable CLI access via HTTP if not required. Rotate all CI/CD secrets immediately.",
+      "assigned_to": "NetworkSecurity@fcnb.internal",
+      "itil_change_id": "CHG-FCNB-62239",
+      "status": "Open"
+    },
+    {
+      "vuln_id": "FCNB-VLN-B3CB1F3B",
+      "cve_id": "CVE-2024-1709",
+      "title": "ConnectWise ScreenConnect Authentication Bypass",
+      "severity": "Critical",
+      "cvss_score": 10.0,
+      "ai_priority_score": 100.0,
+      "asset": "CoreBanking-API-Endpoint",
+      "asset_type": "API Gateway",
+      "environment": "on-prem",
+      "exploitable_in_wild": true,
+      "lateral_movement_risk": true,
+      "data_exposure_risk": true,
+      "compliance_impact": [
+        "NIST AC-17",
+        "ISO 27001 A.8.5",
+        "PCI-DSS 8.2"
+      ],
+      "recommended_action": "Upgrade to 23.9.8 immediately. Audit all remote sessions. Reset all service account credentials.",
+      "assigned_to": "APITeam.Security@fcnb.internal",
+      "itil_change_id": "CHG-FCNB-24277",
+      "status": "Open"
+    },
+    {
+      "vuln_id": "FCNB-VLN-AF527F9B",
+      "cve_id": "CVE-2024-4577",
+      "title": "PHP CGI Argument Injection",
+      "severity": "Critical",
+      "cvss_score": 9.8,
+      "ai_priority_score": 100.0,
+      "asset": "CoreBanking-T24-Prod",
+      "asset_type": "Core Banking System",
+      "environment": "on-prem",
+      "exploitable_in_wild": true,
+      "lateral_movement_risk": true,
+      "data_exposure_risk": false,
+      "compliance_impact": [
+        "NIST SI-2",
+        "ISO 27001 A.8.8",
+        "COBIT APO12"
+      ],
+      "recommended_action": "Upgrade PHP immediately. As temporary mitigation, add URL rewrite rule to block malicious patterns.",
+      "assigned_to": "CoreBanking.SecurityTeam@fcnb.internal",
+      "itil_change_id": "CHG-FCNB-38881",
+      "status": "Open"
+    },
+    {
+      "vuln_id": "FCNB-VLN-4244B76C",
+      "cve_id": "CVE-2024-21413",
+      "title": "Microsoft Outlook RCE via Malicious Email Attachment",
+      "severity": "Critical",
+      "cvss_score": 9.8,
+      "ai_priority_score": 95.2,
+      "asset": "FCNB-Jenkins-CICD",
+      "asset_type": "Web Application",
+      "environment": "on-prem",
+      "exploitable_in_wild": true,
+      "lateral_movement_risk": true,
+      "data_exposure_risk": true,
+      "compliance_impact": [
+        "NIST SI-3",
+        "ISO 27001 A.8.8",
+        "PCI-DSS 6.3.3"
+      ],
+      "recommended_action": "Apply Microsoft patch MS24-0142 immediately. Enforce email attachment sandboxing via Defender for Office 365.",
+      "assigned_to": "AppSecurity@fcnb.internal",
+      "itil_change_id": "CHG-FCNB-69072",
+      "status": "Open"
+    },
+    {
+      "vuln_id": "FCNB-VLN-6312A8E9",
+      "cve_id": "CVE-2023-44487",
+      "title": "HTTP/2 Rapid Reset Attack (DDoS Amplification)",
+      "severity": "High",
+      "cvss_score": 7.5,
+      "ai_priority_score": 81.0,
+      "asset": "AWS-API-Gateway-Prod",
+      "asset_type": "API Gateway",
+      "environment": "aws-prod",
+      "exploitable_in_wild": true,
+      "lateral_movement_risk": false,
+      "data_exposure_risk": false,
+      "compliance_impact": [
+        "NIST SC-5",
+        "ISO 27001 A.8.6",
+        "COBIT DSS04"
+      ],
+      "recommended_action": "Patch web servers, enable AWS Shield Advanced, configure WAF HTTP/2 rate limiting rules.",
+      "assigned_to": "APITeam.Security@fcnb.internal",
+      "itil_change_id": "CHG-FCNB-30304",
+      "status": "Open"
+    },
+    {
+      "vuln_id": "FCNB-VLN-6C77B854",
+      "cve_id": null,
+      "title": "AWS S3 Bucket with Public Read Access \u2014 PCI Data Scope",
+      "severity": "Critical",
+      "cvss_score": 8.6,
+      "ai_priority_score": 74.4,
+      "asset": "FCNB-WebPortal-PHP",
+      "asset_type": "Web Application",
+      "environment": "aws-prod",
+      "exploitable_in_wild": false,
+      "lateral_movement_risk": false,
+      "data_exposure_risk": true,
+      "compliance_impact": [
+        "PCI-DSS 3.4",
+        "NIST AC-3",
+        "ISO 27001 A.5.15",
+        "SOC2 CC6.1",
+        "FFIEC CAT"
+      ],
+      "recommended_action": "Immediately set bucket to private. Enable Macie scan. Investigate access logs for data exfiltration. Notify DPO per incident procedure.",
+      "assigned_to": "AppSecurity@fcnb.internal",
+      "itil_change_id": "CHG-FCNB-25839",
+      "status": "Open"
+    },
+    {
+      "vuln_id": "FCNB-VLN-ADE215C7",
+      "cve_id": null,
+      "title": "Outdated TLS 1.0/1.1 Enabled on Core Banking API Endpoint",
+      "severity": "Medium",
+      "cvss_score": 6.5,
+      "ai_priority_score": 57.0,
+      "asset": "ScreenConnect-SupportServer",
+      "asset_type": "Endpoint",
+      "environment": "on-prem",
+      "exploitable_in_wild": false,
+      "lateral_movement_risk": false,
+      "data_exposure_risk": true,
+      "compliance_impact": [
+        "PCI-DSS 4.2.1",
+        "NIST SC-8",
+        "ISO 27001 A.8.24"
+      ],
+      "recommended_action": "Disable TLS 1.0/1.1 in T24 configuration. Enforce TLS 1.2+ with approved cipher suites only. Coordinate change with vendor.",
+      "assigned_to": "EndpointSecurity@fcnb.internal",
+      "itil_change_id": "",
+      "status": "Open"
+    }
+  ]
+}
